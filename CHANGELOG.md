@@ -6,6 +6,23 @@ Each entry follows the format: `- <change-name>: <summary>`.
 ## Unreleased
 
 ### Added
+- gitlab-jira-adapters: glab forge/tracker adapters and a Jira
+  tracker adapter (RFC #1325 review step 3), implementing the
+  normalized ChangeRequest/Diff/ReviewThread/Check/Issue shapes
+  behind a fork-local scaffold of the ForgeAdapter and
+  TrackerAdapter interfaces (`.opencode/lib/forge-adapter-types.ts`,
+  `forge-error.ts`) pending the upstream step-2 change. GitLab
+  knowledge from the #1326 prototype lives in TypeScript:
+  URL-encoded `%2F` project paths, notes pagination merged in
+  the adapter, `job_retry` 403-on-pending with
+  cancel-then-retry, `Closes #N` closing keys. Jira renders
+  `Resolves KEY-N` closing keys and fails closed on
+  authentication. All suites replay sanitized recorded
+  transcripts offline (`.opencode/test/fixtures/forge-adapters/`),
+  with a github-parity harness that becomes the acceptance test
+  for the landed github adapter. (Spec:
+  openspec/changes/gitlab-jira-adapters; RFC #1325; supersedes
+  PR #1326 once it lands.)
 - warn-stale-agent-model-pins: `uf init` and `uf doctor` now
   warn when a user-owned `.opencode/agents/*.md` file pins a
   `model:` its embedded template no longer sets (drift left by
