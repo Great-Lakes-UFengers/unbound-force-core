@@ -1,0 +1,9 @@
+schema: unbound-force
+created: 2026-12-05
+goal: Implement review step 3 from RFC #1325 — port the PR #1326 GitLab mappings into a glab adapter and add a Jira tracker, tested by recorded-fixture replay, against the adapter interfaces landed by the separate step-2 change.
+affected_areas:
+  - .opencode/lib
+  - .opencode/plugins
+x-originating:
+  rfc: "1325"
+  pr: "1326"
