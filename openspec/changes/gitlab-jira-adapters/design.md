@@ -60,16 +60,30 @@ principles PASS.
 
 ## Decisions
 
-### D1: Implement to the landed contract
+### D1: Implement to the landed contract, with fork-local
+scaffolding
 
 This change implements the interfaces as landed by the step-2
-change and makes no interface modifications. If a GitLab or Jira
-behavior cannot be expressed cleanly, the gap is filed against
-the interfaces change rather than patched locally — the adapter
-lists the operation as unimplemented until the interface
+change and makes no interface modifications upstream. If a GitLab
+or Jira behavior cannot be expressed cleanly, the gap is filed
+against the interfaces change rather than patched locally — the
+adapter lists the operation as unimplemented until the interface
 catches up. Rationale: the interface shape is the part worth
 converging on centrally; forking it per adapter recreates the
 dialect problem the review rejected.
+
+**Fork-local exception (added during apply):** while step 2 has
+not landed upstream, this branch carries a minimal scaffolding of
+the interfaces — normalized types, `ForgeAdapter`/
+`TrackerAdapter` shapes, the `CliRunner` seam, and a thin
+forge-neutral classification — in `.opencode/lib/`, marked
+`FORK-LOCAL SCAFFOLD` in each header. The scaffolding exists only
+so the adapters compile and the fixture suite runs for dogfooding
+on this fork; it is replaced, not reconciled by hand, when the
+step-2 change lands. The parity fixtures double as the acceptance
+test for the eventual upstream interfaces: a landed github
+adapter must normalize the github transcripts to the same objects
+this branch's gitlab adapter produces.
 
 ### D2: The verb table is the coverage checklist
 
