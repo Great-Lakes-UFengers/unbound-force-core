@@ -1,0 +1,11 @@
+{
+  "iid": 7,
+  "title": "Add config-driven pipeline runner",
+  "author": { "username": "swaite" },
+  "state": "opened",
+  "draft": false,
+  "work_in_progress": false,
+  "source_branch": "feat/runner",
+  "target_branch": "main",
+  "web_url": "https://gitlab.example.com/group/sub/repo/-/merge_requests/7"
+}

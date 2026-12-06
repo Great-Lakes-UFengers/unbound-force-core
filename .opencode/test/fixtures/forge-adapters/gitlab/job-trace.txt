@@ -1,0 +1,8 @@
+Running tests...
+=== RUN   TestRun
+--- FAIL: TestRun (0.31s)
+    pipeline_test.go:22: dial tcp 10.0.4.12:5432: connect: connection refused
+    pipeline_test.go:22: retry 1/3 failed
+    pipeline_test.go:22: dial tcp 10.0.4.12:5432: connect: connection refused
+FAIL
+exit status 1

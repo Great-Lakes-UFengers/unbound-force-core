@@ -1,0 +1,10 @@
+{
+  "number": 7,
+  "title": "Add config-driven pipeline runner",
+  "author": { "login": "swaite" },
+  "state": "OPEN",
+  "isDraft": false,
+  "headRefName": "feat/runner",
+  "baseRefName": "main",
+  "url": "https://github.com/group/sub/repo/pull/7"
+}

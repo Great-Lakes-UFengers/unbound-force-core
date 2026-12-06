@@ -1,0 +1,6 @@
+[
+  { "id": 901, "name": "lint", "status": "success", "web_url": "https://gitlab.example.com/group/sub/repo/-/jobs/901" },
+  { "id": 902, "name": "test", "status": "failed", "web_url": "https://gitlab.example.com/group/sub/repo/-/jobs/902" },
+  { "id": 903, "name": "docs", "status": "skipped", "web_url": "https://gitlab.example.com/group/sub/repo/-/jobs/903" },
+  { "id": 904, "name": "integration", "status": "running", "web_url": "https://gitlab.example.com/group/sub/repo/-/jobs/904" }
+]

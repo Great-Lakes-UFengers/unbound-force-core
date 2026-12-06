@@ -1,0 +1,4 @@
+[
+  { "id": 41, "status": "success", "web_url": "https://gitlab.example.com/group/sub/repo/-/pipelines/41" },
+  { "id": 57, "status": "failed", "web_url": "https://gitlab.example.com/group/sub/repo/-/pipelines/57" }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "d3",
+    "notes": [
+      {
+        "body": "Config validation notes addressed.",
+        "created_at": "2026-12-01T12:00:00.000Z",
+        "author": { "username": "jflowers" },
+        "system": false,
+        "resolvable": true,
+        "resolved": true,
+        "position": null
+      }
+    ]
+  }
+]

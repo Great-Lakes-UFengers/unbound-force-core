@@ -1,0 +1,38 @@
+[
+  {
+    "id": "d1",
+    "notes": [
+      {
+        "body": "The retry loop should cap attempts — see the backoff discussion.",
+        "created_at": "2026-12-01T10:00:00.000Z",
+        "author": { "username": "jflowers" },
+        "system": false,
+        "resolvable": true,
+        "resolved": false,
+        "position": { "new_path": "internal/runner/pipeline.go", "new_line": 14 }
+      },
+      {
+        "body": "Agreed, capping in the next push.",
+        "created_at": "2026-12-01T10:05:00.000Z",
+        "author": { "username": "swaite" },
+        "system": false,
+        "resolvable": true,
+        "resolved": false,
+        "position": null
+      }
+    ]
+  },
+  {
+    "id": "d2",
+    "notes": [
+      {
+        "body": "LGTM on the docs half.",
+        "created_at": "2026-12-01T11:00:00.000Z",
+        "author": { "username": "reviewer2" },
+        "system": false,
+        "resolvable": false,
+        "position": null
+      }
+    ]
+  }
+]

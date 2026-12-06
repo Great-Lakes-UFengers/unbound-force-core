@@ -1,0 +1,21 @@
+[
+  { "argv": ["api", "projects/group%2Fsub%2Frepo/merge_requests/7"], "stdoutFile": "mr-get.json" },
+  { "argv": ["api", "projects/group%2Fsub%2Frepo/merge_requests/7/changes"], "stdoutFile": "mr-changes.json" },
+  { "argv": ["api", "projects/group%2Fsub%2Frepo/merge_requests/7/discussions?per_page=2&page=1"], "stdoutFile": "mr-discussions-p1.json" },
+  { "argv": ["api", "projects/group%2Fsub%2Frepo/merge_requests/7/discussions?per_page=2&page=2"], "stdoutFile": "mr-discussions-p2.json" },
+  { "argv": ["api", "projects/group%2Fsub%2Frepo/merge_requests/7/pipelines"], "stdoutFile": "mr-pipelines.json" },
+  { "argv": ["api", "projects/group%2Fsub%2Frepo/pipelines/57/jobs"], "stdoutFile": "pipeline-jobs.json" },
+  { "argv": ["api", "projects/group%2Fsub%2Frepo/jobs/902/trace"], "stdoutFile": "job-trace.txt" },
+  { "argv": ["api", "-X", "POST", "projects/group%2Fsub%2Frepo/merge_requests/7/notes", "-f", "body=Council review complete"], "stdoutFile": "mr-note-post.json" },
+  { "argv": ["api", "-X", "PUT", "projects/group%2Fsub%2Frepo/merge_requests/7/rebase"], "stdout": "" },
+  { "argv": ["api", "-X", "PUT", "projects/group%2Fsub%2Frepo/merge_requests/7/merge"], "stdout": "" },
+  { "argv": ["api", "-X", "POST", "projects/group%2Fsub%2Frepo/jobs/902/retry"], "stderrFile": "job-retry-403.txt", "exitCode": 1 },
+  { "argv": ["api", "-X", "POST", "projects/group%2Fsub%2Frepo/jobs/902/cancel"], "stdoutFile": "job-cancel.json" },
+  { "argv": ["api", "-X", "POST", "projects/group%2Fsub%2Frepo/jobs/902/retry"], "stdoutFile": "job-retry-ok.json" },
+  { "argv": ["api", "-X", "POST", "projects/group%2Fsub%2Frepo/jobs/901/retry"], "stderrFile": "job-retry-500.txt", "exitCode": 1 },
+  { "argv": ["api", "projects/group%2Fsub%2Frepo/issues/42"], "stdoutFile": "issue-get.json" },
+  { "argv": ["api", "projects/group%2Fsub%2Frepo/issues/42/notes?per_page=2&page=1"], "stdoutFile": "issue-notes-p1.json" },
+  { "argv": ["api", "projects/group%2Fsub%2Frepo/issues/42/notes?per_page=2&page=2"], "stdoutFile": "issue-notes-p2.json" },
+  { "argv": ["api", "-X", "PUT", "projects/group%2Fsub%2Frepo/issues/42?add_labels=triage,backend"], "stdoutFile": "issue-labels-put.json" },
+  { "argv": ["api", "-X", "POST", "projects/group%2Fsub%2Frepo/issues", "-f", "title=Investigate runner fleet config drift", "-f", "description=Drift observed across the fleet.\n\nParent: #42"], "stdoutFile": "issue-create.json" }
+]

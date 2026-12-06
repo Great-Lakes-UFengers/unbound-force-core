@@ -1,0 +1,7 @@
+{
+  "iid": 42,
+  "title": "Runner flakes on reconnect",
+  "state": "opened",
+  "labels": ["bug"],
+  "web_url": "https://gitlab.example.com/group/sub/repo/-/issues/42"
+}
