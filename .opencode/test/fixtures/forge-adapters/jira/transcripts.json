@@ -1,0 +1,6 @@
+[
+  { "argv": ["issue", "view", "RUN-1", "--json"], "stdoutFile": "issue-get.json" },
+  { "argv": ["issue", "comment", "list", "RUN-1", "--json"], "stdoutFile": "issue-comments.json" },
+  { "argv": ["issue", "view", "RUN-2", "--json"], "stderrFile": "auth-failure.txt", "exitCode": 1 },
+  { "argv": ["issue", "create", "--parent", "RUN-1", "--type", "Sub-task", "--summary", "Check runner fleet config", "--body", "Drift observed across the fleet."], "stdoutFile": "issue-create.json" }
+]

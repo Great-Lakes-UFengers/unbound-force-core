@@ -1,0 +1,12 @@
+[
+  {
+    "author": { "name": "reporter" },
+    "body": "Seen twice on the runner fleet today.",
+    "created": "2026-12-02T09:00:00.000Z"
+  },
+  {
+    "author": { "name": "swaite" },
+    "body": "Suspect the fleet misconfiguration from last week.",
+    "created": "2026-12-02T09:30:00.000Z"
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "key": "RUN-9",
+  "id": 12399,
+  "fields": { "summary": "Check runner fleet config", "status": { "name": "To Do", "statusCategory": { "name": "To Do" } }, "labels": [] },
+  "browseUrl": "https://jira.example.com/browse/RUN-9"
+}

@@ -1,0 +1,10 @@
+{
+  "key": "RUN-1",
+  "id": 12345,
+  "fields": {
+    "summary": "Runner flakes on reconnect",
+    "status": { "name": "In Progress", "statusCategory": { "name": "In Progress" } },
+    "labels": ["flake"]
+  },
+  "browseUrl": "https://jira.example.com/browse/RUN-1"
+}
