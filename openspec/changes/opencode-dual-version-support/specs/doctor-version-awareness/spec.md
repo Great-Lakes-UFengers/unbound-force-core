@@ -1,3 +1,18 @@
+## ALIGNMENT NOTICE
+
+This file is a pre-alignment draft. It MUST NOT be
+implemented as written. Authority:
+opsx/upstream-alignment-opencode-v2
+(ALN-FR-001..ALN-FR-009) and upstream trackers
+#714/#797/#798/#799/#800/#801.
+Council-hardened edits are pending replay from the
+stash on opsx/opencode-dual-version-support.
+Contradictory clauses (--force migration scope,
+manual-only canary as CI alternative, the
+'latest V2 SDK pin' wording, missing
+originating_issue, missing V/VI constitution
+assessment) are superseded by the alignment contract.
+
 ## ADDED Requirements
 
 ### Requirement: opencode version detection and reporting
@@ -20,7 +35,7 @@ recognized version string).
 #### Scenario: Unparseable version
 - **GIVEN** opencode on PATH whose `--version` output matches no known pattern
 - **WHEN** `uf doctor` runs
-- **THEN** the check warns with the raw output included and a hint to verify the install; it does not fail the section
+- **THEN** the check warns with the raw output included, sanitized (ANSI/control stripped, length-capped to 200 chars, first line only), and a hint to verify the install; it does not fail the section
 
 ### Requirement: Version-appropriate config expectations
 `uf doctor` MUST validate the scaffolded opencode configuration

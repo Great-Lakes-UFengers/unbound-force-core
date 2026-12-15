@@ -1,3 +1,18 @@
+## ALIGNMENT NOTICE
+
+This file is a pre-alignment draft. It MUST NOT be
+implemented as written. Authority:
+opsx/upstream-alignment-opencode-v2
+(ALN-FR-001..ALN-FR-009) and upstream trackers
+#714/#797/#798/#799/#800/#801.
+Council-hardened edits are pending replay from the
+stash on opsx/opencode-dual-version-support.
+Contradictory clauses (--force migration scope,
+manual-only canary as CI alternative, the
+'latest V2 SDK pin' wording, missing
+originating_issue, missing V/VI constitution
+assessment) are superseded by the alignment contract.
+
 ## Context
 
 UF's runtime surface today is OpenCode 1.x: the four plugins
