@@ -1,0 +1,477 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/unbound-force/eval-infra/schemas/score-report/v1.0.0.schema.json",
+  "title": "Eval score report",
+  "description": "Aggregate scores of one suite run, per variant and scenario, with an optional baseline comparison (spec 037, FR-005, FR-010 to FR-015).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "produced_at",
+    "driver_sha",
+    "git_sha",
+    "git_branch",
+    "runs",
+    "variants",
+    "cross_union"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.0.0"
+    },
+    "produced_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "driver_sha": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "git_sha": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "git_branch": {
+      "type": "string"
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variant",
+          "scenario",
+          "rep",
+          "validity"
+        ],
+        "properties": {
+          "variant": {
+            "type": "string"
+          },
+          "scenario": {
+            "type": "string"
+          },
+          "rep": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "validity": {
+            "type": "string",
+            "pattern": "^(valid|excluded:[a-z-]+)$"
+          },
+          "agent_settings": {
+            "type": "object"
+          },
+          "hits": {
+            "type": "object",
+            "additionalProperties": {
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM",
+                "LOW"
+              ]
+            }
+          },
+          "unmatched": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "false_block": {
+            "type": "boolean"
+          },
+          "loop": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rounds": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "findings_per_round": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "reraised": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Findings in rounds after the first that an earlier round already raised: same planted defect, or same file and category when unmatched."
+              },
+              "dropped": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Defects a round hit and a later round did not, still present at the end by their probe. Absent when the run recorded no probes."
+              },
+              "final_verdict": {
+                "type": "string"
+              },
+              "complete": {
+                "type": "boolean"
+              },
+              "source": {
+                "const": "dispatch-metadata"
+              }
+            },
+            "required": [
+              "rounds",
+              "findings_per_round",
+              "final_verdict",
+              "complete",
+              "source"
+            ]
+          },
+          "cost_usd": {
+            "type": "number"
+          },
+          "duration_s": {
+            "type": "number"
+          },
+          "findings": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "blocking_findings": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "failed_reviewer_runs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "round_one_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "SHA-256 of round one's findings, order-independent (R2)."
+          }
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variant",
+          "scenario",
+          "kind",
+          "runs_used",
+          "runs_excluded",
+          "per_defect"
+        ],
+        "properties": {
+          "variant": {
+            "type": "string"
+          },
+          "scenario": {
+            "type": "string"
+          },
+          "runs_used": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "per_defect": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "hits",
+                "severities"
+              ],
+              "properties": {
+                "hits": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "severities": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "dropped": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Valid runs whose fix loop dropped the defect while it was still in the code (FR-014)."
+                }
+              }
+            }
+          },
+          "recall": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "blocking_recall": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "union2_recall": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "false_block_rate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "findings_per_run": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "failed_reviewer_runs": {
+            "type": "integer"
+          },
+          "cost_usd": {
+            "type": "number"
+          },
+          "duration_s": {
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "seeded",
+              "clean"
+            ]
+          },
+          "runs_excluded": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "rep",
+                "reason"
+              ],
+              "properties": {
+                "rep": {
+                  "type": "integer"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "blocking_per_run": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unmatched_per_run": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "rounds_per_run": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "incomplete_loops": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "identical_across_reps": {
+            "type": "boolean",
+            "description": "Two or more valid runs, all with the same round-one findings (R2)."
+          },
+          "reraised_per_run": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Mean findings per valid run that an earlier round already raised."
+          },
+          "probed_runs": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Valid runs that recorded presence probes, so their dropped defects are known."
+          },
+          "final_verdicts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Valid runs per final verdict."
+          }
+        }
+      }
+    },
+    "cross_union": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "a",
+          "b",
+          "scenario",
+          "recall"
+        ],
+        "properties": {
+          "a": {
+            "type": "string"
+          },
+          "b": {
+            "type": "string"
+          },
+          "scenario": {
+            "type": "string"
+          },
+          "recall": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "properties": {
+        "window": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "alpha": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "variant",
+              "scenario",
+              "subject",
+              "baseline_hits",
+              "baseline_runs",
+              "baseline_rate",
+              "branch_hits",
+              "branch_runs",
+              "p_value",
+              "flag"
+            ],
+            "properties": {
+              "variant": {
+                "type": "string"
+              },
+              "scenario": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string",
+                "description": "Defect id, or 'false-block' for a clean scenario."
+              },
+              "measure": {
+                "enum": [
+                  "hit",
+                  "blocking",
+                  "false-block"
+                ],
+                "description": "What the counts are: runs that found the defect (hit), runs that found it at CRITICAL or HIGH (blocking), or false blocks on a clean scenario (false-block). Absent in reports from drivers before it, meaning hit."
+              },
+              "baseline_hits": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "baseline_runs": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "baseline_rate": {
+                "type": "number"
+              },
+              "branch_hits": {
+                "type": "integer"
+              },
+              "branch_runs": {
+                "type": "integer"
+              },
+              "p_value": {
+                "type": "number"
+              },
+              "flag": {
+                "enum": [
+                  "regression",
+                  "none"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "clamp": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "baseline_variant": {
+          "type": "string"
+        },
+        "baselines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "produced_at",
+              "git_sha"
+            ],
+            "properties": {
+              "produced_at": {
+                "type": "string"
+              },
+              "git_sha": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "window",
+        "alpha",
+        "clamp",
+        "baseline_variant",
+        "baselines",
+        "items"
+      ]
+    }
+  }
+}

@@ -48,6 +48,9 @@ make coverage-gate
 # Static lint of agent/command/skill/pack instruction prose
 make lint-instructions
 
+# Offline check of the council eval scenarios (no model calls)
+make eval-scenarios
+
 # Lint (vet + golangci-lint)
 make lint
 # or: go vet ./... && golangci-lint run
@@ -70,6 +73,7 @@ Always run tests with `-race -count=1`. CI enforces this.
 | CRAP Load | `ci_crapload.yml` | CRAP regression analysis |
 | Release | `release.yml` | workflow_dispatch, jflowers/ship go-release.yml: GoReleaser + Cosign + Syft + signing + Homebrew tap |
 | Command Evals | `ci_eval.yml` | Nightly + workflow_dispatch: one job per `.eval/fixtures/` fixture, report-only (summary + artifacts); takes the EnMaaS key from the `OPENCODE_CONFIG_CONTENT` org secret |
+| Council Evals | `ci_eval_council.yml` | Weekly (full set, `baseline`, 3 reps on `main`; its `scores` artifact is the baseline) + workflow_dispatch (`ref`, `set`, `profiles`, `reps`, `compare`): one job per scenario x profile x rep, then a `score` job that writes the report to the summary; report-only. PRs touching it or the scenarios get a planning-only dry run (no model calls) |
 | Scheduled | `ci_scheduled.yml` | Daily OSV-Scanner + Scorecards, plus the daily plugin transitive OSV scan (throwaway lock; steps kept identical to `ci_security.yml`) |
 
 Local CI, CI Checks and CRAP Load call jflowers/ship's `pr-scope.yml` as
@@ -101,6 +105,12 @@ unbound-force/
 │   ├── package.json                  # Plugin npm manifest (exact pins; no lock tracked)
 │   └── uf/packs/                     # Convention packs
 ├── .eval/                            # End-to-end command evals (fixtures, pinned runtime, run.sh)
+│   ├── fixtures/                     # Nightly command eval fixtures (ci_eval.yml)
+│   ├── lib/                          # Pins, runtime setup, mini repo variants, council matrix planner
+│   ├── council/                      # Scored council scenarios with answer keys (spec 037; not nightly)
+│   ├── profiles/                     # Council eval variants (baseline, reviewers-t07)
+│   ├── score.sh                      # Score stored runs against answer keys (pinned driver)
+│   └── check-scenarios.sh            # Offline scenario build and answer-key check (make eval-scenarios)
 ├── council-review-action/             # AI code review composite GitHub Action
 │   ├── action.yml                    # Composite action definition
 │   ├── scripts/                      # Pipeline scripts (diff, prompt, review, parse)
@@ -189,6 +199,24 @@ imported externally.
   satisfying this repo's own rules (constitution principles,
   MP-014 numbering, coverage-gate format): update it when those
   change
+- **Council scenarios**: `.eval/council/<name>/` are council
+  fixtures with an `answer-key.yaml` (planted defects, matching
+  patterns, presence probes; schema in eval-infra). They run with
+  `.eval/run.sh --fixtures .eval/council --reps N` and are scored
+  offline by `.eval/score.sh`; `make eval-scenarios` checks every
+  scenario builds, its Go tests pass, its key is valid, its
+  probes hold, and planting fails, naming the defect, when an
+  anchor is missing, and that the defect catalog meets SC-005
+  (`.eval/check-scenarios.sh --catalog` lists it); it also tests
+  the CI key extractor
+  `.eval/lib/key-from-opencode-config.sh`, which reads the
+  secret as JSON or JSONC. Run it after changing
+  `.eval/lib/mini-repo/`: every scenario's variant must keep
+  satisfying this repo's rules too, or the council flags the
+  rule break instead of the planted defect.
+  `ci_eval_council.yml` runs them by hand and weekly on `main`
+  (the comparison baseline); `.eval/lib/plan-council-test.sh`
+  tests its input validation offline
 - **Plugin coverage floor**: The `.opencode/` TypeScript plugin suite carries a 94 percent statements coverage floor (`.opencode/vitest.config.ts`); this floor is governance-controlled and may only be changed through a spec-workflow governance change per the Gatekeeping rule.
 
 ## Technology Stack
@@ -306,9 +334,9 @@ These rules are non-negotiable. Violations are CRITICAL severity.
 | Command | When | Scope |
 |---------|------|-------|
 | `/uf.review-council` | Pre-PR (local; runs in `/uf.unleash` Step 6, Code Review) | 5+ Divisor agents |
-| `/uf.review-pr [N]` | Post-PR (GitHub) | Single agent, CI analysis |
+| `/uf.review-pr [N]` | Post-PR (GitHub) | Single agent, CI analysis, resolves fixed threads and reports global unresolved count |
 | `/uf.fix-ci [N]` | Post-PR (GitHub) | Diagnose + fix failing checks |
-| `/uf.address-feedback [N]` | Post-PR (GitHub) | Triage + address reviewer feedback |
+| `/uf.address-feedback [N]` | Post-PR (GitHub) | Triage + address reviewer feedback, backstop approvals and global unresolved count |
 | `/uf.rebase-pr [N]` | Post-PR (GitHub) | Rebase a conflicted PR's head branch onto its base |
 
 ### Issue Triage Commands
@@ -323,9 +351,18 @@ posting (APPROVE/REQUEST_CHANGES/COMMENT), path-based
 focus heuristics, and review state awareness (fetches
 existing reviews to prevent duplicate findings, warns
 about stale review dismissal, detects CODEOWNER
-requirements), and a re-review evaluator
+requirements), a re-review evaluator
 (`resolve_review_mode`) that runs a light check instead of
-the council after a small fix push.
+the council after a small fix push, and review-thread
+handoff (resolves threads for fixed/accepted findings,
+reports global unresolved thread count, bounds thread
+resolution to the operator's own threads
+(ownership-bounded consent), and handles 404/422 as
+no-op), and headless flags: `--body-only` (every finding in
+the review body with a hidden `uf-finding` id marker)
+and `--result <path>` (verdict, findings with stable
+ids, and resolved ids as JSON, via
+`render_review_findings` and `write_review_result`).
 
 #### GitHub Review Lifecycle
 

@@ -87,9 +87,11 @@ describe("provider-free scratch-repository smoke test", () => {
         "read_diff_chunk",
         "read_dispatch_artifact",
         "redispatch_failed_runs",
+        "render_review_findings",
         "resolve_review_mode",
         "submit_lesson_proposal",
         "submit_review_findings",
+        "write_review_result",
       ])
     })
   })
@@ -147,7 +149,9 @@ describe("provider-free scratch-repository smoke test", () => {
         "checkpoint",
         "clear_progress",
         "create_child_issue",
+        "fetch_unresolved_thread_count",
         "file_feedback_issue",
+        "find_backstop_candidates",
         "format_unleash_demo",
         "format_unleash_exit",
         "get_progress",
@@ -167,8 +171,10 @@ describe("provider-free scratch-repository smoke test", () => {
         "post_issue_comment",
         "record_human_decision",
         "relay_spec_review_gate",
+        "resolve_accepted_review_threads",
         "resolve_base_ref",
         "resolve_clarification",
+        "resolve_review_thread",
         "review_head_root",
         "scan_clarifications",
         "scan_conflict_markers",

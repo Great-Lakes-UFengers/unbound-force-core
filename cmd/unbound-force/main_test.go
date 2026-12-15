@@ -35,8 +35,8 @@ func TestRunInit_FreshDir(t *testing.T) {
 	// The exact count is environment-dependent: review plugin activation
 	// appends the activation-gated plugin sources to the created set only
 	// when Node/npm/OpenCode are present and the install plus probes
-	// succeed. With 91 total embedded assets, minus 1 non-deployed
-	// (devcontainer) and 4 activation-gated plugins, the base count is 86
+	// succeed. With 93 total embedded assets, minus 1 non-deployed
+	// (devcontainer) and 4 activation-gated plugins, the base count is 88
 	// (the meta-prompt pack, its custom template, and the model-matrix
 	// classifier subagent joined the deployed set with the
 	// model-matrix-scaffold-deployment change; .uf/preflight.yaml and
@@ -46,9 +46,12 @@ func TestRunInit_FreshDir(t *testing.T) {
 	// .uf/schemas/review-dispatch-failure/v1.0.0.schema.json joined
 	// with review-dispatch-errors-cap-loses-unrecov;
 	// lib/progress-state.ts joined with spec-review-gate hardening;
-	// lib/gh-error.ts joined with fix-feedback-reply-followups).
+	// lib/gh-error.ts joined with fix-feedback-reply-followups;
+	// lib/report-recovery.ts joined with report-time delegation
+	// failure recovery;
+	// lib/review-threads.ts joined with resolve-rejected-review-threads).
 	// Activation adds all four gated plugin sources at once, yielding
-	// [86-90]. The scaffold-level asset inventory and drift tests pin
+	// [88-92]. The scaffold-level asset inventory and drift tests pin
 	// the exact asset list, so this CLI check asserts any count in
 	// that range.
 	// (devcontainer excluded — OS-specific, generated per-user by
@@ -73,8 +76,8 @@ func TestRunInit_FreshDir(t *testing.T) {
 	}
 	if !found {
 		t.Errorf("expected 'N files processed' line in output, got:\n%s", output)
-	} else if fileCount < 86 || fileCount > 90 {
-		t.Errorf("expected files processed in [86-90], got %d:\n%s", fileCount, output)
+	} else if fileCount < 88 || fileCount > 92 {
+		t.Errorf("expected files processed in [88-92], got %d:\n%s", fileCount, output)
 	}
 
 	// Verify a user-owned file was created

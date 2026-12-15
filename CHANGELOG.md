@@ -6,6 +6,92 @@ Each entry follows the format: `- <change-name>: <summary>`.
 ## Unreleased
 
 ### Added
+- review-council-evals blocking regressions: the council eval
+  baseline comparison now also flags a planted defect the council
+  still finds but no longer rates CRITICAL or HIGH (measure
+  `blocking`), which the hit count alone missed. The eval-infra
+  driver pin moves to `cbff6988` (eval-infra#124); rollback
+  `888a1191`. (Spec: specs/037-review-council-evals/spec.md,
+  FR-011)
+- review-council-evals workflow: `ci_eval_council.yml` runs the
+  council scenarios from CI, by hand (`ref`, `set` quick or full,
+  `profiles`, `reps`, `compare`) and weekly on `main` as the
+  baseline, one job per scenario, profile and rep, then scores
+  them and writes the report to the job summary, compared with the
+  last three weekly runs. Report-only. `.eval/lib/plan-council.sh`
+  validates the inputs and plans the matrix; PRs that touch the
+  workflow or the scenarios get a planning-only dry run.
+  (Spec: specs/037-review-council-evals/spec.md)
+- review-pr-headless: `/uf.review-pr` gains `--body-only` (every
+  finding, advisories included, as a numbered review-body entry with
+  severity, `file:line`, the change wanted, how to check it, and a
+  hidden `<!-- uf-finding:<id> -->` marker; no inline comments) and
+  `--result <path>` (the verdict, event, posted flag, review id and
+  URL, head SHA, mode, findings, and resolved ids as JSON, written on
+  every exit). Findings keep stable `UF-<n>` ids across rounds
+  through the new `render_review_findings` tool, and the new
+  `write_review_result` tool writes the result file.
+  `resolve_review_mode` and `assess_prior_review_staleness` now read
+  prior findings from the body markers too, so a re-review after a
+  body-only review still gets the light check.
+  (Change: openspec/changes/review-pr-headless)
+- review-council-evals: scored council eval scenarios
+  (`.eval/council/`): `recall-seeded` (five planted spec
+  departures), `recall-clean` (false-block control) and
+  `defective-seeded` (the nightly fixture's shell injection and
+  lowered coverage threshold), each with an `answer-key.yaml`.
+  `.eval/score.sh` scores stored runs offline with the eval
+  driver's `score` command; `make eval-scenarios` builds every
+  scenario and checks its key, presence probes and planting
+  anchors without model calls. Planting hooks now name the
+  defect when an anchor is missing, and `.eval/run.sh` records
+  the commit and branch under test in every run. The eval-infra
+  driver pin moves to `90b84fad` (eval-infra#11), which adds
+  `score` and `check-key`. (Spec:
+  specs/037-review-council-evals/spec.md)
+- review-council-evals variants: `.eval/profiles/` holds the
+  `baseline` and `reviewers-t07` variants, and `.eval/run.sh`
+  adds `weakened-no-spec-check`, built at run time from the
+  current Divisor prompts with a notice to skip the spec check.
+  Profiles record each reviewer's resolved settings per run.
+  `.eval/score.sh --baseline` compares a run with pooled earlier
+  runs and flags improbable drops in a defect's hits or rises in
+  false blocks. The eval driver pin moves to `c62c9393`
+  (eval-infra#33), which adds the comparison and `--profiles-dir`.
+  (Spec:
+  specs/037-review-council-evals/spec.md)
+- review-council-evals fix loop: scored runs now report how the
+  council's fix loop went, round by round: findings an earlier
+  round already raised, planted defects a later round stopped
+  reporting while they were still in the code (from presence
+  probes the driver records before removing a run's workdir),
+  incomplete loops and final verdicts. The eval driver pin moves
+  to `888a1191` (eval-infra#119). (Spec:
+  specs/037-review-council-evals/spec.md)
+- review-council-evals catalog: three new council scenarios,
+  `fix-induced-seeded`, `stale-instruction-seeded` and
+  `uncovered-seeded`, bring the catalog to 13 planted defects
+  across every FR-018 class, two of them escapes from real
+  branches (`unleash-deterministic-tools`, `opsx/uf-gate`).
+  `.eval/check-scenarios.sh --catalog` lists the catalog, and
+  `make eval-scenarios` fails when it falls short. A mini repo
+  variant can plant text in the base commit with a `0-base`
+  step. (Spec: specs/037-review-council-evals/spec.md)
+- resolve-rejected-review-threads: `uf.review-pr` now auto-resolves its
+  own prior threads when a re-review (light-check or full council)
+  judges them fixed or accepts the author's rebuttal (RTH-FR-001),
+  with 404/422 no-op and ownership-bounded consent
+  (the operator's re-review acceptance resolves only
+  threads the operator authored);
+  `uf.address-feedback` gains a backstop that surfaces Reject/Ask
+  threads where the same reviewer later Approved after the reply
+  (RTH-FR-002); both commands now report global unresolved thread
+  count `Unresolved threads (all): N|unknown` (RTH-FR-003) and
+  bound resolution to the operator's own threads
+  (RTH-FR-004). Deterministic
+  logic extracted to `.opencode/lib/review-threads.ts` (TS, the
+  single runtime path). Docs tracked in #1400.
+  (Fixes: #1399)
 - warn-stale-agent-model-pins: `uf init` and `uf doctor` now
   warn when a user-owned `.opencode/agents/*.md` file pins a
   `model:` its embedded template no longer sets (drift left by
@@ -1200,6 +1286,17 @@ Each entry follows the format: `- <change-name>: <summary>`.
   Fixes: #536)
 
 ### Removed
+- remove-workflow-config: the `workflow` section of
+  `.uf/config.yaml` is gone. Its only reader was the `/workflow`
+  orchestration removed in v0.20.0
+  (remove-mutimind-mxf-orchestration), so the per-phase execution
+  modes and the spec-review toggle had no effect. `uf config init`
+  no longer writes the commented block and strips it, commented
+  or not, from an existing file (backup in `.uf/config.yaml.bak`).
+  An uncommented `workflow:` key is still ignored at load time, and
+  `uf config validate` now prints a `WARN` line for it (a
+  `warnings` array in `--format json`) without failing, so older
+  configs keep validating.
 - toolkit-gaze-2.5.0: uf no longer forks or pins
   `.opencode/commands/speckit.testreview.md`. Gaze created that command
   and `gaze init` owns and refreshes it, so the gaze 2.5.0 re-scaffold
@@ -1716,6 +1813,74 @@ Each entry follows the format: `- <change-name>: <summary>`.
   (Spec: openspec/changes/uf-gate/, Closes: #514)
 
 ### Fixed
+- fix-init-gitignore-gaps: re-running `uf init` now repairs the two
+  gitignore gaps that left uf-scaffolded repos with uncommitted
+  runtime files. First, opencode's plugin activation writes
+  `.opencode/.gitignore` with a final `.gitignore` line that makes
+  the file ignore itself; the scaffold's merge path retained every
+  existing line, so `git add -A` skipped the file, fresh clones had
+  no `.opencode/.gitignore` at all, and the canonical `.vitest/`
+  and `coverage/` lines never reached the committed tree -- while
+  the same opencode-written `package.json` line hid the tracked
+  plugin manifest `.opencode/package.json` from `git add`
+  (SC-FR-003 forbids ignoring it). The merge path now drops the
+  four subverting lines (`.gitignore`, `/.gitignore`,
+  `package.json`, `/package.json`) by exact line match, keeps every
+  other user line in place and order, and reports `upgraded` with
+  a `removed lines: ...` detail beside the byte-identical
+  `appended missing lines: ...` detail, so the repair runs even
+  when no canonical line is missing (the exact reproduction case)
+  and the deployed file and the manifest become committable.
+  Second, the managed root `.gitignore` block now ignores the three
+  runtime paths uf's own tools write between init runs --
+  `.uf/gateway.pid`, `.uf/replicator/replicator.log` and
+  `.opencode/undefined/` (opencode run logs under an unresolved
+  path) -- which previously dirtied agent checkouts (gh-hud refuses
+  to dispatch into a dirty checkout); existing repos pick the three
+  lines up through the existing in-place managed-region upgrade,
+  which reports `upgraded` on the next init run. `uf doctor` gains
+  the matching advisory in the existing "Scaffolded Files" group:
+  an existing but git-ignored `.opencode/.gitignore` warns with an
+  `uf init` remediation, an absent file fails with the group's
+  `Run: uf init` hint, a visible file passes, and outside a git
+  repository or without the command-execution seam the check skips
+  as Pass.
+  (Spec: openspec/changes/fix-init-gitignore-gaps/)
+  (Fixes: #1465, Docs: #1466)
+- jsonc-opencode-config: `.eval/lib/key-from-opencode-config.sh`
+  now reads the `OPENCODE_CONFIG_CONTENT` org secret as JSONC
+  (comments, trailing commas), as opencode does, converting it
+  with `Bun.JSONC` before `jq`. The secret is written that way,
+  so every nightly `ci_eval.yml` job had stopped at "not an
+  opencode JSON config". Parse errors are discarded rather than
+  printed, since bun quotes the offending text. `make
+  eval-scenarios` now runs the extractor's tests
+  (`key-from-opencode-config.test.sh`, fake keys only).
+- init-file-count-report-recovery: the uf init file-count
+  window in `cmd/unbound-force/main_test.go` shifts [86-90]
+  → [87-91]. `opencode/lib/report-recovery.ts` (report-time
+  delegation failure recovery) joined the deployed surface
+  without a window bump, so TestRunInit_FreshDir failed on
+  main at 91 where review plugin activation materializes all
+  four gated plugins; CI stayed green because its runners
+  stage fewer files. Test expectation only, no gate change.
+- cross-spawn-security-override: pin `cross-spawn` 7.0.6 → 7.1.2
+  with a tool-owned `overrides` entry after the CI throwaway-lock
+  OSV scan ("OSV-Scanner (plugin transitive)") failed on every PR
+  with GHSA-ghv9-86vm-4v8m (CVE-2026-137199, Critical: command
+  injection on Windows when spawning batch files) and
+  GHSA-m6qr-m48x-3xhh (CVE-2026-137198, High: argument injection on
+  Windows via backslashes before a double quote), both fixed in
+  7.1.0. `@opencode-ai/sdk` (pulled in by `@opencode-ai/plugin`
+  1.19.0) declares an exact `cross-spawn` 7.0.6 dependency, so only
+  an override moves the nested copy; 7.1.2 is the latest 7.1.x patch
+  and carries no OSV advisories. The pin lands in both
+  `.opencode/package.json` and the scaffolded mirror, and the
+  provenance record carries the upstream git head and npm integrity
+  hash, verified 2026-12-04. Retire the override once
+  `@opencode-ai/sdk` declares `cross-spawn` >= 7.1.0 itself.
+  Rollback: revert this commit to restore cross-spawn 7.0.6.
+  (Advisories: GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh)
 - address-feedback-skip-branch-terminal-state: define the
   skip-branch terminal state at the end of Section 4.6
   (`complete: false` including `reply: "issue_failed"`,

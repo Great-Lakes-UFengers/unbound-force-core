@@ -1,0 +1,12 @@
+# ALIGNMENT NOTICE
+# This file is a pre-alignment draft. It MUST NOT be
+# implemented as written. Authority:
+#   opsx/upstream-alignment-opencode-v2
+#   (ALN-FR-001..ALN-FR-009)
+# Upstream trackers: #714/#797/#798/#799/#800/#801.
+# Council-hardened edits are pending stash replay on
+# opsx/opencode-dual-version-support.
+# `schema` and `created` below are the machine-readable
+# contract and remain authoritative for parse tooling.
+schema: unbound-force
+created: 2026-12-15

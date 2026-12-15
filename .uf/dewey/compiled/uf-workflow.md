@@ -1,7 +1,7 @@
 ---
-tier: validated
-compiled_at: 2026-10-25T16:30:15Z
-compiled_by: rits/zai-org/glm-5-3
+tier: draft
+compiled_at: 2026-12-14T10:15:17Z
+compiled_by: dewey-distill-auto
 sources:
   - fix-ask-user-question-tool-name-20260814T174707-jay-flowers
   - fix-ask-user-question-tool-name-20260814T174722-jay-flowers
@@ -34,7 +34,24 @@ sources:
   - progress-state-20261020T001115-jay-flowers
   - uf-workflow-20261020T165723-jay-flowers
   - checkpointing-20261022T121654-jay-flowers
+  - command-design-20261029T132009-jay-flowers
+  - openspec-workflow-20261031T213221-jay-flowers
+  - uf-workflow-20261026T214950-jay-flowers
+  - uf-workflow-20261026T214955-jay-flowers
+  - uf-workflow-20261027T133936-jay-flowers
+  - uf-workflow-20261027T133943-jay-flowers
+  - uf-workflow-20261030T212220-jay-flowers
+  - uf-workflow-20261031T151916-jay-flowers
+  - uf-workflow-20261031T183152-jay-flowers
+  - uf-workflow-20261102T171705-jay-flowers
+  - uf-workflow-resume-20261102T060900-jay-flowers
+  - uf-workflow-resume-gotcha-20261028T230525-jay-flowers
+  - workflow-state-management-20261025T164505-jay-flowers
+  - uf-workflow-20261026T213500-jay-flowers
+  - uf-workflow-20261027T135917-jay-flowers
+  - uf-workflow-20261031T183154-jay-flowers
 topic: uf-workflow
+synthesis_model: gpt-6.2-sol
 ---
 
 # UF Workflow
@@ -84,6 +101,8 @@ topic: uf-workflow
   shared modules pinned by drift tests. Open instance: progress
   state — uf-finale/index.ts:560 reconstructs the `.uf/progress/...`
   path rather than importing a shared module.
+- When extending a JSON failure envelope, update the shared `ToolFailure` type in `.opencode/lib/uf-workflow-types.ts` or add a tool-specific subtype in the same change. [uf-workflow-20261030T212220-jay-flowers]
+  Adding `child_session_id` only by spreading it into the `uf_delegate_command` `DELEGATE_FAILED` and `DELEGATE_CANCELLED` responses left the wire field untyped, forced structural casts in tests, and allowed a later rename or removal to compile. [uf-workflow-20261030T212220-jay-flowers]
 
 ### Checkpoint and Progress State
 
@@ -102,6 +121,13 @@ topic: uf-workflow
   to `completed_steps` regardless of verdict; consumers must consult
   `phases[<N>].verdict` for pass/fail truth. Payload step keys are
   underscore while reconciliation matches hyphenated names.
+- Checkpoint data is keyed by command and branch, but free-form data is shallow-merged with `Object.assign` across steps within that state: omitted flags survive, and two gates writing `data.iteration` can contaminate each other's resume decisions. [command-design-20261029T132009-jay-flowers, workflow-state-management-20261025T164505-jay-flowers]
+  Clear a recovered flag atomically at the decision that consumes it: when granting a fresh budget, write `{"iteration": 0, "budget_exhausted": false}`, and include both fields at every increment. [command-design-20261029T132009-jay-flowers]
+  In the `uf.fix-ci` review on PR 868, an increment that wrote only `iteration` would have left the exhaustion flag set, letting a mid-invocation resume mistake it for prior-invocation exhaustion and reset the budget. [command-design-20261029T132009-jay-flowers]
+  Verify this by comparing every field that recovery branches on against every writer's recorded shape. [command-design-20261029T132009-jay-flowers]
+- Unlike free-form checkpoint data, structured fields must survive both input validation and the persistence constructor: the `phase` schema declares only number, verdict, and inventory, and the constructor stores only verdict, inventory, and `recorded_at`, so a prescribed `phase.iteration` is silently lost even if the spec, command, and scaffold agree on it. [workflow-state-management-20261025T164505-jay-flowers]
+  Verify the declared fields, the copied fields, and a write-then-read round trip before approving a structured call shape. [workflow-state-management-20261025T164505-jay-flowers]
+- If earlier implementation or verification delivers work enumerated under a later OpenSpec task, reconcile that task's list and checkbox immediately: unchecked boxes drive `/uf.unleash` re-implementation planning, and stale enumerations conceal what actually remains. [openspec-workflow-20261031T213221-jay-flowers]
 
 ### Resumability Ordering
 
@@ -117,6 +143,14 @@ topic: uf-workflow
   `vi.mock("node:fs")` pattern (lstatSync ENOENT default). The
   clarify probe substring-matches "[NEEDS CLARIFICATION" — backticked
   prose in completed specs counts (fail-safe).
+- The intended tasks.md exclusion can fail in production when an unstaged modification is the first porcelain entry: `defaultGitExec` trims stdout, turning `" M path"` into `"M path"`, and `porcelainEntryPath` then slices off the first character of the path, so `specArtifactsDirty` no longer recognizes tasks.md. [uf-workflow-20261031T151916-jay-flowers, uf-workflow-20261102T171705-jay-flowers, uf-workflow-resume-gotcha-20261028T230525-jay-flowers]
+  Empty status and staged-only tasks.md status avoid this particular failure; tests that return verbatim porcelain fixtures miss it because they bypass production trimming. [uf-workflow-20261031T151916-jay-flowers]
+  The resulting false `spec_review` can send resume back to spec review despite an approving artifact, and re-dispatch cannot clear the false negative while the dirty check still fails. [uf-workflow-20261102T171705-jay-flowers]
+  The follow-up belongs in its own spec workflow: preserve porcelain whitespace in the exec path or repair the status prefix before extracting the path, and add coverage that exercises production-style output handling. [uf-workflow-20261031T151916-jay-flowers, uf-workflow-20261102T171705-jay-flowers]
+- When resume detection contradicts the freshness contract, verify the latest current-branch specs-mode artifact and its approving verdict directly, check the recorded SHA with `git merge-base --is-ancestor`, and inspect raw `git status --porcelain -- <feature_dir>` for tasks.md-only changes. [uf-workflow-20261102T171705-jay-flowers, uf-workflow-resume-gotcha-20261028T230525-jay-flowers, uf-workflow-resume-20261102T060900-jay-flowers]
+  Use the verified artifact and checkpoint claims, together with any explicit human instruction, to decide where to resume rather than blindly re-dispatching a review of unchanged specs. [uf-workflow-20261102T171705-jay-flowers, uf-workflow-resume-20261102T060900-jay-flowers]
+- On resumed `/uf.unleash`, Step 6 code-review pre-flight can reuse a green phase checkpoint if it covers the same tree under review and any later changes are outside every check's scope. [uf-workflow-20261031T183152-jay-flowers]
+  Verify freshness with short git status, commits since the checkpoint, and worktree HEAD SHA; cite the recorded verdict, failure inventory, timestamp, and freshness derivation in `pre_flight_results` for `dispatch_review_runs`, and rerun the checks on any mismatch. [uf-workflow-20261031T183152-jay-flowers]
 
 ### Fallback Semantics
 
@@ -139,6 +173,31 @@ topic: uf-workflow
   tool with subagent_type cobalt-crush-dev plus manual bookkeeping
   (mark_task_complete, checkpoint, format_unleash_exit
   `implement-worker-failed`); the worktree path also works.
+- In a parented child session, the `gaze-reporter` invocation for review-council Phase 1b of `/uf.unleash` Step 6 fails with “Subagent depth limit reached (1).” [uf-workflow-20261031T183154-jay-flowers]
+  Run `gaze report ./internal/scaffold ./cmd/unbound-force --format=json` directly to collect CRAP, quality, classification, and docscan results without an AI adapter. [uf-workflow-20261031T183154-jay-flowers]
+  Pass plain package directories: the CRAP analyzer treats patterns such as `./internal/scaffold/...` as literal paths and silently returns an empty `crap` section. [uf-workflow-20261031T183154-jay-flowers]
+  The combined JSON for two packages was about 9MB, so use a small Python script to extract `crap.summary`, `quality.quality_summary`, and per-test contract coverage for the changed tests rather than reading the whole file. [uf-workflow-20261031T183154-jay-flowers]
+  Treat the report as informational review evidence: for example, `TestRun_ReviewerCapabilitiesPreservedOnRerun` showed 50% contract coverage of `Run`, with one P0 `ReturnValue` gap from the discarded first-run result. [uf-workflow-20261031T183154-jay-flowers]
+
+## Delegation and Protocol Design
+
+- When correcting scaffolded command protocol text, enumerate transcriptions from the diff rather than relying on the reviewer's sync list: check the canonical command, byte-identical scaffold mirror, spec delta requirements and scenarios, design decisions, and completed tasks text. [uf-workflow-20261026T214950-jay-flowers]
+  On PR 839, the re-run wording had reached tasks 1.3 even though the reviewer's sync list omitted it; only the command–mirror pair is mechanically checked by `TestEmbeddedAssets_MatchSource`. [uf-workflow-20261026T214950-jay-flowers]
+  When the docs gate has already been filed, sync its issue body with the command, mirror, spec delta, design, and other transcriptions in the same commit. [uf-workflow-20261026T214955-jay-flowers, uf-workflow-20261026T214950-jay-flowers]
+- When reviewing a runtime capability claim, search the PR's own retrospective learnings first: a dated, specific observation outweighs an unsourced claim. [uf-workflow-20261026T213500-jay-flowers]
+  On PR 839, the ADDED requirement, design D3, proposal, command, scaffold mirror, and CHANGELOG claimed parented children could surface human gates directly, but a whole-pipeline `/uf.unleash` delegation hung at the spec-review question gate until the 30-minute cap because `uf_delegate_command` children cannot surface question-tool prompts. [uf-workflow-20261026T213500-jay-flowers]
+  Correct every artifact carrying a falsified claim in one pass, including the canonical command, byte-identical scaffold mirror checked by `TestEmbeddedAssets_MatchSource`, spec delta, design, proposal, and CHANGELOG; fixing only the reported location leaves the PR internally contradictory. [uf-workflow-20261026T213500-jay-flowers]
+  Re-delegating after an interactive-gate timeout returns the child to the same gate; recover instead by re-anchoring on durable state with `get_progress`, `parse_tasks`, and `git status`, then driving the remaining steps in the parent session. [uf-workflow-20261026T213500-jay-flowers]
+- In a fix-loop re-review, grep the changed files for every instance governed by each new retrospective rule, not just the locations named in the original finding. [uf-workflow-20261027T135917-jay-flowers]
+  In PR #839, the timeout fix set `timeout: 1800000` for `/uf.unleash`, but the same command still omitted the timeout for `/uf.finale`, silently using the 600,000 ms default for a child expected to wait at a gate until timeout. [uf-workflow-20261027T135917-jay-flowers]
+  The same review found that the proposal's What Changes item 5 and tasks.md task 1.4 still promised a PR URL after the expected outcome had been corrected to a commit-approval handoff elsewhere. [uf-workflow-20261027T135917-jay-flowers]
+- Define any shorthand where it governs the delegation prompt: “no routing context” must not be read as “omit the work-item description,” which can trigger the fallback “What do you want to build?” question that a parented child cannot surface. [uf-workflow-20261026T214955-jay-flowers]
+  Verify where each paused exit fires and distinguish durable resume from fresh restart: `tier-routing-dirty-tree` and `tier-routing-missing-tooling` fire before a feature branch or durable checkpoint exists, so the orchestrator selects the restart path from `[BLOCKED: <variant>]` and re-supplies the description and issue refs. [uf-workflow-20261026T214955-jay-flowers]
+  Include a spec scenario for each class; an `implement-phase-checkpoint` scenario alone did not expose the unconditional resume claim in PR 839. [uf-workflow-20261026T214955-jay-flowers]
+- State `timeout` alongside the other parameters a command prescribes or omits for `uf_delegate_command`, and compare the expected workload with both the default (600,000 ms) and the maximum. [uf-workflow-20261027T133936-jay-flowers]
+  PR 839 recorded whole-pipeline `/uf.unleash` runs timing out at the 30-minute maximum, one at a question gate and one mid-implementation; use such evidence to choose an explicit timeout, document the overrun risk and recovery path, or both. [uf-workflow-20261027T133936-jay-flowers]
+- For a child with an unconditional consent gate, frame the expected outcome as a handoff, not completion: `/uf.finale` can check the branch, stage changes, and prepare a commit message, but its Step 3 commit approval requires the human to resume interactively from the child's checkpoints, so a PR URL is not an outcome the delegation itself can promise. [uf-workflow-20261027T133943-jay-flowers]
+  Route gate decisions through the orchestrator's own pause-relay question and limit direct-drive recovery to post-consent mechanical steps; a prohibition on re-delegation alone does not prevent wording that licenses a consent bypass. [uf-workflow-20261027T133943-jay-flowers]
 
 ## History
 
@@ -164,3 +223,8 @@ topic: uf-workflow
 - 2026-10-20/22: branch-key stranding identified; delegate-failure fallback codified;
   implement-phase verdict sharp edge documented.
 - Still open: extracting the progress-state filesystem contract into `.opencode/lib/`.
+
+## Open Conflicts
+
+- **Porcelain parsing:** Multiple investigations attributed false `spec_review` results with unstaged tasks.md-only edits to `defaultGitExec` trimming the first porcelain entry before path extraction. [uf-workflow-20261031T151916-jay-flowers, uf-workflow-20261102T171705-jay-flowers, uf-workflow-resume-gotcha-20261028T230525-jay-flowers]
+- **Running tool versus on-disk behavior:** In the issue #901 run, the live tool returned false with tasks.md-only changes, but a local replay over the durable artifacts and git probes returned `specReviewDone` true; that investigation attributed its result to a stale running tool instance rather than to the on-disk implementation. [uf-workflow-resume-20261102T060900-jay-flowers]
