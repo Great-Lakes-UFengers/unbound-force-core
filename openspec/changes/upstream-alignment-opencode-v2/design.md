@@ -38,7 +38,9 @@ change during implementation, not reinvented.
   weakening.
 
 ### Non-Goals
-- Implementing the plugin port in THIS change (artifacts only).
+- Implementing the plugin port in THIS change (artifacts only,
+  plus the one code artifact: `scripts/check-v2-preflight`
+  and its tests — task 0.1).
 - Editing upstream issue states (this change links/threads,
   it does not operate the tracker).
 - Replacing the #799 strategic spec with this change.
@@ -57,10 +59,50 @@ change during implementation, not reinvented.
    branch. Rewriting the in-flight change wholesale here
    would duplicate state and immediately diverge again.
 2. **Sequencing gate.** Implementation is blocked until
-   #798 + #799 close upstream. This is an explicit
-   pre-condition baked into ALN-FR-002; the in-flight
-   branch's tasks gain a Phase 0 pre-flight that fails
-   closed if the preconditions are open.
+   #798 + #799 close upstream, and until the #800 v2 CI
+   leg is merged and green — or a recorded human decision
+   (a decision id in the human-decision record at
+   `.uf/progress/<branch>/human-decisions.json`,
+   referenced by check (b)'s waiver argument) waives it —
+   the waiver is valid ONLY as a recorded human decision id
+   present as a KEY in the branch-scoped human-decision
+   record; the record MUST parse as JSON (parse failure =
+   FAIL); the record MUST be a regular file (no symlink,
+   mode ≤0640, owner matches the current user); and the
+   matching `answer` MUST contain the literal marker
+   `WAIVE #800` (case-insensitive) AND MUST NOT contain any
+   negation marker (`no`, `not`, `reject`, `refus`,
+   `deny`, `block`, `wait`) — an answer like
+   "Rejected: #800 must not be waived" contains the
+   substring but is NOT a waiver. Freshness is operator
+   responsibility, documented here: the operator supplies
+   the decision id deliberately at invocation time.
+   Enforcement is fail-closed in
+   `scripts/check-v2-preflight` (task 0.1), called from
+   exactly tasks 1.1, 1.3, 1.4, 2.0, 2.1, 4.1, 4.2, 6.3,
+   6.4, and 6.6 (1.2 reads issue text only and does
+   not call the script; 6.1, 6.2, and 6.5 do not call it
+   either);
+   a failed check is STOP and
+   report, never a skipped gate. Additionally the
+   aligned artifacts are banner-marked stale in this
+   commit until the stash replay lands (task 2.x):
+   `.openspec.yaml`, proposal, design, tasks, and the
+   three deltas all carry the ALIGNMENT NOTICE header
+   pointing at this change as the authority. The stash
+   safety risk below is mitigated by snapshotting the
+   stash payload to /tmp with mode ≤0600 plus a
+   checksum and a backup branch at the stash ref BEFORE
+   popping (task 2.0, verified by preflight check (f));
+   popping is never attempted without the backup verified.
+   Instruction-file budget for the aligned change (DE-004):
+   AGENTS.md grows by an estimated ≤10 lines (pin + floor
+   references); README/QUICKSTART by ≤30 lines combined;
+   the aligned change's PR body states actual vs budget.
+   The installed uf (0.24.0, pre-v2) is irrelevant to the
+   port; contributors verify under the isolated v2 target
+   only (container / ocv2@lap2 per #797 tooling
+   environment — never in a v1 HOME).
 3. **Tier: stay OpenSpec, record the decision.** The
    umbrella mandates #799 as the strategic artifact of
    record; escalating this tactical change to Speckit now
@@ -102,7 +144,13 @@ change during implementation, not reinvented.
 
 - **Two-change dependency**: alignment artifacts are
   meaningless without the in-flight change; mitigated by
-  explicit branch relationship + implementation step A.
+  explicit branch relationship + implementation step A +
+  the ALIGNMENT NOTICE banners carried by the stale
+  artifacts in this commit.
+- **Stash loss**: the stash is the single unversioned
+  copy of the hardening; mitigated by task 2.0's payload
+  snapshot to /tmp plus a `stash-backup-` branch at the
+  ref before the pop; never pop without the backup.
 - **Upstream may contradict local council findings** (e.g.
   migration semantics, JSONC handling): mitigated by
   ALN-FR-009's "#799 wins" clause; local artifacts amended,

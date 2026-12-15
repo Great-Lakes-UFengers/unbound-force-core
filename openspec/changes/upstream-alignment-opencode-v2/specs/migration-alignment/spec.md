@@ -90,15 +90,39 @@ per #797/#714). `@opencode/plugin` MUST be added at an
 exact pin resolved at work start (after #798 lands), never
 bump-pinned opportunistically, with the full lockstep set in
 the introducing commit: both `.opencode/package.json` copies,
-the provenance record, the `reviewPluginPackages` doctor
+the provenance record at
+`internal/scaffold/testdata/plugin-package-provenance.json`
+(an in-tree, committed, machine-readable JSON file keyed by
+package name), the `reviewPluginPackages` doctor
 fixtures, the AGENTS.md Technology Stack lines, and an
-artifact-enumerating rollback clause. No task may ship the
-new pin without the lockstep set.
+artifact-enumerating rollback clause. The introducing commit
+MUST also record the resolved `dist.integrity` and registry
+signature in that same provenance record's
+`@opencode/plugin` entry; the recorded `dist.integrity`
+MUST be verified equal to
+`npm view @opencode/plugin@<pin> dist.integrity` at pin
+time AND in CI (the record is a verification input, not
+an audit-only value); the `ci_scheduled.yml`
+plugin transitive OSV scan (throwaway lock) is the
+compensating gate for the floating transitive tree; any
+`overrides` entry for the new SDK subtree is recorded
+explicitly or accepted explicitly in the same provenance
+record, naming approver and reason. The mechanical core of
+this lockstep (both manifests carry the pin, AGENTS.md
+Technology Stack names it, `reviewPluginPackages` fixtures
+updated, provenance record carries dist.integrity +
+registry signature, `ci_scheduled.yml` retains the OSV
+scan) is encoded in `scripts/check-v2-preflight` check
+(g) and MUST be verified through it, not by agent prose.
+No task may ship the
+new pin without the lockstep set. Enforcement is
+self-executing: the implementing agent MUST stop and
+report when any lockstep artifact is missing.
 
 #### Scenario: Pin bump without lockstep is rejected
 - **GIVEN** the implementing change touches the V2 SDK pin
 - **WHEN** any of the lockstep artifacts is missing
-- **THEN** the gatekeeper stops the change and reports;
+- **THEN** the implementing agent stops and reports;
   the pin does not land
 
 ### Requirement: Scaffold alignment with #801 scope
@@ -131,7 +155,12 @@ pin; fixtures updated incl. the broken-lock case) and MAY
 keep the additive version-awareness surface (version report,
 below-floor warning, supported-window footer, SDK-pin fail)
 as clearly-marked additional scope feeding the #799 spec;
-additives MUST NOT block the upstream minimum.
+additives MUST NOT block the upstream minimum. If the
+version-awareness surface is deferred, the deferral MUST
+carry a compensating requirement: a release-notes /
+docs note naming the v1/v2 plugin load failure mode, or a
+classified error from `reviewPluginPackages` naming the
+mismatch — otherwise the deferral is void.
 
 #### Scenario: Doctor passes upstream minimum
 - **GIVEN** the aligned change ships
@@ -148,7 +177,28 @@ this change: the plugin suite and e2e review-council smoke
 run under OpenCode v2 in CI before any promotion of v2
 binaries to downstream users. The weekly report-only canary
 remains an additional drift-catch, never a substitute. The
-local matrix axis mirrors #800's matrix.
+local matrix axis mirrors #800's matrix. A waiver of this
+gate is valid ONLY as a recorded human decision, checked by
+a fixed predicate: the decision id MUST be present as a KEY
+in the branch-scoped human-decision record
+(`.uf/progress/<branch>/human-decisions.json`); the
+record MUST parse as JSON (a parse failure yields FAIL);
+the record MUST be a regular file (no symlink — lstat the
+path; mode ≤0640; owner must match the current user); the
+matching record's `answer` MUST contain the literal
+marker `WAIVE #800` (case-insensitive) AND MUST NOT
+contain any negation marker (`no`, `not`, `reject`,
+`refus`, `deny`, `block`, `wait`) — an answer like
+"Rejected: #800 must not be waived" contains the
+substring but is NOT a waiver.
+Free-form tokens and
+incidental references are invalid;
+`scripts/check-v2-preflight` check (b) MUST reject them.
+Enforcement inherits ALN-FR-002's
+stop-and-report behavior: task 1.4 fails closed unless
+the #800 leg is merged and green (or a recorded human
+decision id is supplied); this requirement has an
+corresponding fail-closed task in tasks.md.
 
 #### Scenario: #800 leg not green
 - **GIVEN** the #800 CI leg has not been merged or is red
@@ -167,7 +217,13 @@ with lstat discipline; managed-set path-membership rule with
 near-miss pinning tests; load-resolution tests per emitted
 SDK shape; the init→doctor write→read round-trip seam test;
 the activation probe "unverified-unless-proven" decision; the
-AGENTS.md grep-check acceptance criterion; the untrusted-data
+AGENTS.md grep-check acceptance criterion — three checks MUST
+each pass at the aligned change's Phase 4 (Documentation)
+checkpoint, not before the AGENTS.md edit lands:
+`grep -F '1.18.29'
+AGENTS.md`, `grep -E 'OpenCode 2|2\.x' AGENTS.md`, and
+`grep -F '@opencode/plugin' AGENTS.md` (a conjunction on the
+three required tokens, not an alternation); the untrusted-data
 framing for registry verification steps. The alignment MUST
 NOT re-encode these as silent deviations from the strategic
 spec.
