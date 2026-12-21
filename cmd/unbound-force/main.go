@@ -47,6 +47,7 @@ func newRootCmd() *cobra.Command {
 	root.AddCommand(newConfigCmd())
 	root.AddCommand(newHomebrewCaskCmd())
 	root.AddCommand(newGateCmd())
+	root.AddCommand(newHostCmd())
 
 	return root
 }

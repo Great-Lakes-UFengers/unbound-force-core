@@ -1,7 +1,10 @@
 # ADR-004: MCP as the host-portability substrate for the
 deterministic tool layer
 
-**Status:** Proposed
+**Status:** Accepted for the Great-Lakes-UFengers fork as of
+2026-12-21 — Claude Code-only pilot approved; upstream
+(unbound-force) unaffected, #797 remains the org path.
+
 **Date:** 2026-12-20
 **Context:** Great-Lakes-UFengers is the designated playground for
 host-migration experiments (see learning
