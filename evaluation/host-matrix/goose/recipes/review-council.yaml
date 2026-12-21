@@ -1,0 +1,21 @@
+# Spike only — shape sketch, not a runnable recipe.
+# Goose recipes ≈ UF commands; subagents (Summon) are
+# LLM-orchestrated, so deterministic dispatch stays code
+# via an MCP/dispatcher binary (see ADR-004).
+name: review-council
+description: Run the Divisor council against a diff
+instructions: |
+  You are the council orchestrator. The plan, fan-out,
+  and consolidation steps are deterministic code in the
+  unbound-force dispatcher; invoke them, do not
+  improvise them. Each divisor-* agent definition lives
+  in .agents/agents/.
+parameters:
+  - name: base_ref
+    description: Base ref for the diff under review
+    required: true
+settings:
+  model: anthropic:claude-sonnet-4-5
+extensions:
+  - type: builtin
+    name: developer

@@ -1,0 +1,5 @@
+# Always-on guidance for Unbound Force under goose
+Follow AGENTS.md (symlinked or imported) and the
+convention packs under .opencode/uf/packs/. Enforce
+read-only postures for divisor-* personas via goose
+tool scoping; recipes in recipes/ encode workflows.

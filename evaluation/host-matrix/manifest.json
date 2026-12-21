@@ -1,0 +1,387 @@
+{
+  "background-worker": {
+    "description": "Runs background tasks without MCP tool access.",
+    "temperature": null,
+    "mode": "subagent",
+    "deny": [],
+    "bash_all_deny": false,
+    "readonly_posture": false,
+    "codex_reasoning_effort": "medium",
+    "cc_disallowedTools": [],
+    "notes": []
+  },
+  "cobalt-crush-dev": {
+    "description": "Adaptive implementation engine \u2014 coding persona with engineering philosophy, convention pack adherence, and Gaze/Divisor feedback loops.",
+    "temperature": "0.4",
+    "mode": "subagent",
+    "deny": [],
+    "bash_all_deny": false,
+    "readonly_posture": false,
+    "codex_reasoning_effort": "medium",
+    "cc_disallowedTools": [],
+    "notes": []
+  },
+  "constitution-check": {
+    "description": "Constitution alignment checker \u2014 compares a hero constitution against the Unbound Force org constitution",
+    "temperature": "0.1",
+    "mode": "subagent",
+    "deny": [],
+    "bash_all_deny": false,
+    "readonly_posture": false,
+    "codex_reasoning_effort": "low",
+    "cc_disallowedTools": [],
+    "notes": []
+  },
+  "coordinator": {
+    "description": "Orchestrates forge coordination and supervises worker agents.",
+    "temperature": null,
+    "mode": "subagent",
+    "deny": [],
+    "bash_all_deny": false,
+    "readonly_posture": false,
+    "codex_reasoning_effort": "medium",
+    "cc_disallowedTools": [],
+    "notes": []
+  },
+  "curator": {
+    "description": ">",
+    "temperature": null,
+    "mode": "subagent",
+    "deny": [
+      "edit",
+      "patch",
+      "task",
+      "webfetch",
+      "write"
+    ],
+    "bash_all_deny": true,
+    "readonly_posture": true,
+    "codex_reasoning_effort": "medium",
+    "cc_disallowedTools": [
+      "WebFetch",
+      "Edit",
+      "Write",
+      "NotebookEdit",
+      "Task",
+      "Bash"
+    ],
+    "notes": [
+      "bash pattern allowlist (dewey gate) cannot map to per-agent tools on any host; enforce via host-specific gate mechanism (pi tool_call, CC hooks, goose extension scoping)"
+    ]
+  },
+  "distiller": {
+    "description": ">",
+    "temperature": null,
+    "mode": "subagent",
+    "deny": [
+      "edit",
+      "patch",
+      "question",
+      "task",
+      "webfetch",
+      "write"
+    ],
+    "bash_all_deny": true,
+    "readonly_posture": true,
+    "codex_reasoning_effort": "medium",
+    "cc_disallowedTools": [
+      "WebFetch",
+      "Edit",
+      "Write",
+      "NotebookEdit",
+      "Task",
+      "Bash"
+    ],
+    "notes": [
+      "bash pattern allowlist (dewey gate) cannot map to per-agent tools on any host; enforce via host-specific gate mechanism (pi tool_call, CC hooks, goose extension scoping)"
+    ]
+  },
+  "divisor-adversary": {
+    "description": "Security and resilience auditor \u2014 owns secrets, CVEs, error handling, and injection safety.",
+    "temperature": "0.1",
+    "mode": "subagent",
+    "deny": [
+      "bash",
+      "edit",
+      "webfetch"
+    ],
+    "bash_all_deny": false,
+    "readonly_posture": true,
+    "codex_reasoning_effort": "low",
+    "cc_disallowedTools": [
+      "Bash",
+      "Edit",
+      "Write",
+      "NotebookEdit",
+      "WebFetch"
+    ],
+    "notes": []
+  },
+  "divisor-architect": {
+    "description": "Structural and architectural reviewer \u2014 owns patterns, conventions, and DRY.",
+    "temperature": "0.1",
+    "mode": "subagent",
+    "deny": [
+      "bash",
+      "edit",
+      "webfetch"
+    ],
+    "bash_all_deny": false,
+    "readonly_posture": true,
+    "codex_reasoning_effort": "low",
+    "cc_disallowedTools": [
+      "Bash",
+      "Edit",
+      "Write",
+      "NotebookEdit",
+      "WebFetch"
+    ],
+    "notes": []
+  },
+  "divisor-curator": {
+    "description": "Documentation & content pipeline triage \u2014 owns documentation gaps, blog/tutorial opportunities, and website issue filing.",
+    "temperature": "0.2",
+    "mode": "subagent",
+    "deny": [
+      "edit",
+      "webfetch"
+    ],
+    "bash_all_deny": false,
+    "readonly_posture": true,
+    "codex_reasoning_effort": "low",
+    "cc_disallowedTools": [
+      "Edit",
+      "Write",
+      "NotebookEdit",
+      "WebFetch"
+    ],
+    "notes": []
+  },
+  "divisor-determinism": {
+    "description": "Determinism reviewer \u2014 owns determinism pack rules DE-001 through DE-008: mechanical prose that belongs in tools, tool chains to collapse, seam tests for prose-to-tool migrations, and delegation contracts.",
+    "temperature": "0.1",
+    "mode": "subagent",
+    "deny": [
+      "edit",
+      "webfetch"
+    ],
+    "bash_all_deny": false,
+    "readonly_posture": true,
+    "codex_reasoning_effort": "low",
+    "cc_disallowedTools": [
+      "Edit",
+      "Write",
+      "NotebookEdit",
+      "WebFetch"
+    ],
+    "notes": []
+  },
+  "divisor-envoy": {
+    "description": "Public relations and communications specialist \u2014 owns press releases, social media, and community updates.",
+    "temperature": "0.5",
+    "mode": "subagent",
+    "deny": [
+      "bash",
+      "webfetch"
+    ],
+    "bash_all_deny": false,
+    "readonly_posture": false,
+    "codex_reasoning_effort": "medium",
+    "cc_disallowedTools": [
+      "Bash",
+      "WebFetch"
+    ],
+    "notes": []
+  },
+  "divisor-gaze-testing": {
+    "description": "Test quality and testability auditor for gaze-analyzed projects \u2014 reviews test quality through gaze report data (CRAP, contract coverage, assertion mappings, quadrants, fix strategies, effect tiers) with conditional Go-native and external-analyzer conventions.",
+    "temperature": "0.1",
+    "mode": "subagent",
+    "deny": [
+      "bash",
+      "edit",
+      "webfetch"
+    ],
+    "bash_all_deny": false,
+    "readonly_posture": true,
+    "codex_reasoning_effort": "low",
+    "cc_disallowedTools": [
+      "Bash",
+      "Edit",
+      "Write",
+      "NotebookEdit",
+      "WebFetch"
+    ],
+    "notes": []
+  },
+  "divisor-guard": {
+    "description": "Intent drift detector \u2014 owns plan alignment, zero-waste, constitution, and cross-component value.",
+    "temperature": "0.1",
+    "mode": "subagent",
+    "deny": [
+      "bash",
+      "edit",
+      "webfetch"
+    ],
+    "bash_all_deny": false,
+    "readonly_posture": true,
+    "codex_reasoning_effort": "low",
+    "cc_disallowedTools": [
+      "Bash",
+      "Edit",
+      "Write",
+      "NotebookEdit",
+      "WebFetch"
+    ],
+    "notes": []
+  },
+  "divisor-herald": {
+    "description": "Blog and announcement writer \u2014 owns release notes, blog posts, and feature announcements.",
+    "temperature": "0.4",
+    "mode": "subagent",
+    "deny": [
+      "bash",
+      "webfetch"
+    ],
+    "bash_all_deny": false,
+    "readonly_posture": false,
+    "codex_reasoning_effort": "medium",
+    "cc_disallowedTools": [
+      "Bash",
+      "WebFetch"
+    ],
+    "notes": []
+  },
+  "divisor-linguist": {
+    "description": "Meta-prompt reviewer \u2014 owns the quality of instruction text other agents execute: instruction-lint evidence and instruction clarity.",
+    "temperature": "0.1",
+    "mode": "subagent",
+    "deny": [
+      "edit",
+      "webfetch"
+    ],
+    "bash_all_deny": false,
+    "readonly_posture": true,
+    "codex_reasoning_effort": "low",
+    "cc_disallowedTools": [
+      "Edit",
+      "Write",
+      "NotebookEdit",
+      "WebFetch"
+    ],
+    "notes": []
+  },
+  "divisor-scribe": {
+    "description": "Technical documentation specialist \u2014 owns READMEs, specs, CLI help, and API docs.",
+    "temperature": "0.1",
+    "mode": "subagent",
+    "deny": [
+      "bash",
+      "webfetch"
+    ],
+    "bash_all_deny": false,
+    "readonly_posture": false,
+    "codex_reasoning_effort": "low",
+    "cc_disallowedTools": [
+      "Bash",
+      "WebFetch"
+    ],
+    "notes": []
+  },
+  "divisor-sre": {
+    "description": "Operations and efficiency auditor \u2014 owns deployment, dependencies, performance, and runtime observability.",
+    "temperature": "0.1",
+    "mode": "subagent",
+    "deny": [
+      "bash",
+      "edit",
+      "webfetch"
+    ],
+    "bash_all_deny": false,
+    "readonly_posture": true,
+    "codex_reasoning_effort": "low",
+    "cc_disallowedTools": [
+      "Bash",
+      "Edit",
+      "Write",
+      "NotebookEdit",
+      "WebFetch"
+    ],
+    "notes": []
+  },
+  "divisor-testing": {
+    "description": "Test quality and coverage auditor \u2014 owns test architecture, assertions, isolation, and regression protection.",
+    "temperature": "0.1",
+    "mode": "subagent",
+    "deny": [
+      "bash",
+      "edit",
+      "webfetch"
+    ],
+    "bash_all_deny": false,
+    "readonly_posture": true,
+    "codex_reasoning_effort": "low",
+    "cc_disallowedTools": [
+      "Bash",
+      "Edit",
+      "Write",
+      "NotebookEdit",
+      "WebFetch"
+    ],
+    "notes": []
+  },
+  "gaze-reporter": {
+    "description": ">",
+    "temperature": null,
+    "mode": "subagent",
+    "deny": [],
+    "bash_all_deny": false,
+    "readonly_posture": false,
+    "codex_reasoning_effort": "medium",
+    "cc_disallowedTools": [],
+    "notes": []
+  },
+  "gaze-test-generator": {
+    "description": ">",
+    "temperature": null,
+    "mode": "subagent",
+    "deny": [],
+    "bash_all_deny": false,
+    "readonly_posture": false,
+    "codex_reasoning_effort": "medium",
+    "cc_disallowedTools": [],
+    "notes": []
+  },
+  "model-matrix-classifier": {
+    "description": "Internal to the model-matrix selection layer. Investigates the task context and responds with a JSON pack classification.",
+    "temperature": null,
+    "mode": "subagent",
+    "deny": [
+      "bash",
+      "edit",
+      "webfetch"
+    ],
+    "bash_all_deny": false,
+    "readonly_posture": true,
+    "codex_reasoning_effort": "medium",
+    "cc_disallowedTools": [
+      "Bash",
+      "Edit",
+      "Write",
+      "NotebookEdit",
+      "WebFetch"
+    ],
+    "notes": []
+  },
+  "worker": {
+    "description": "Executes a single subtask with file reservations and progress reporting.",
+    "temperature": null,
+    "mode": "subagent",
+    "deny": [],
+    "bash_all_deny": false,
+    "readonly_posture": false,
+    "codex_reasoning_effort": "medium",
+    "cc_disallowedTools": [],
+    "notes": []
+  }
+}

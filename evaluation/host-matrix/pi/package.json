@@ -1,0 +1,9 @@
+{
+  "name": "@great-lakes-ufengers/uf-pi",
+  "version": "0.0.0-spike",
+  "description": "Unbound Force for pi (spike): personas as skills + persona-gate extension",
+  "type": "module",
+  "pi": { "extensions": ["./extensions"], "skills": ["./skills"] },
+  "engines": { "node": ">=22.19.0" },
+  "license": "Apache-2.0"
+}

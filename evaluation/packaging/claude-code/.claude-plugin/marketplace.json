@@ -1,0 +1,11 @@
+{
+  "name": "great-lakes-ufengers",
+  "owner": { "name": "Great-Lakes-UFengers" },
+  "plugins": [
+    {
+      "name": "unbound-force",
+      "source": "./",
+      "description": "Unbound Force personas, skills, and council tooling"
+    }
+  ]
+}

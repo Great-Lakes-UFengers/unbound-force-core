@@ -1,0 +1,8 @@
+{
+  "name": "unbound-force",
+  "version": "0.0.0-spike",
+  "description": "Unbound Force agent personas, skills, and council tooling for Claude Code",
+  "author": { "name": "Great-Lakes-UFengers" },
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/Great-Lakes-UFengers/uf-claude-code"
+}

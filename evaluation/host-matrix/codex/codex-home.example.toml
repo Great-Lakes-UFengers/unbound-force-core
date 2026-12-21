@@ -1,0 +1,8 @@
+model_provider = "enmaas"
+model = "rits/zai-org/glm-5-3"
+
+[model_providers.enmaas]
+name = "EnMaaS"
+base_url = "https://api.enmaas.devshift.net/v1"
+env_key = "ENMAAS_KEY"
+wire_api = "responses"
